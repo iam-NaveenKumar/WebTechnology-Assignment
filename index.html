@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Wall</title>
+    
+    <!-- Using Tailwind CSS for a modern, attractive UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts for a clean, professional look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+        }
+        /* A subtle animation for new feedback entries */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+
+    <div class="container mx-auto max-w-4xl p-4 sm:p-6 lg:p-8">
+        
+        <!-- Header Section -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-violet-600 to-indigo-600">
+                The Feedback Wall
+            </h1>
+            <p class="mt-3 text-lg text-slate-600">Share your thoughts with our community!</p>
+        </header>
+
+        <!-- Feedback Submission Form Card -->
+        <div class="bg-white p-8 rounded-2xl shadow-lg mb-12">
+            <h2 class="text-2xl font-bold mb-6 text-slate-800">Leave a Message</h2>
+            <form id="feedbackForm">
+                <div class="grid grid-cols-1 gap-6">
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-slate-600 mb-2">Your Name</label>
+                        <input type="text" id="name" name="name" required
+                               class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow duration-200"
+                               placeholder="e.g., Jane Doe">
+                    </div>
+                    <div>
+                        <label for="message" class="block text-sm font-medium text-slate-600 mb-2">Message</label>
+                        <textarea id="message" name="message" rows="4" required
+                                  class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow duration-200"
+                                  placeholder="What's on your mind?"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center mt-6">
+                    <div id="formStatus" class="text-sm font-medium"></div>
+                    <button type="submit" id="submitButton"
+                            class="bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-300 transform hover:scale-105 transition-all duration-300 ease-in-out disabled:bg-indigo-400 disabled:cursor-not-allowed">
+                        Post Feedback
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Display Wall for Feedback -->
+        <div>
+            <h2 class="text-3xl font-bold text-center mb-8 text-slate-800">Community Thoughts</h2>
+            <div id="feedbackWall" class="space-y-6">
+                <!-- Feedback items will be dynamically inserted here by JavaScript -->
+                <p id="loadingMessage" class="text-center text-slate-500">Loading feedback...</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Configuration: Set the URL of your backend server
+        const API_URL = 'http://localhost:3000/api/feedback';
+
+        // Get references to the HTML elements we'll be working with
+        const feedbackForm = document.getElementById('feedbackForm');
+        const feedbackWall = document.getElementById('feedbackWall');
+        const formStatus = document.getElementById('formStatus');
+        const submitButton = document.getElementById('submitButton');
+        const loadingMessage = document.getElementById('loadingMessage');
+
+        /**
+         * Creates an HTML element for a single feedback entry.
+         * @param {object} entry - The feedback object { name, message, created_at }.
+         * @returns {HTMLElement} - The div element for the feedback card.
+         */
+        function createFeedbackCard(entry) {
+            const card = document.createElement('div');
+            card.className = 'bg-white p-6 rounded-xl shadow-md animate-fade-in';
+            
+            const formattedDate = new Date(entry.created_at).toLocaleString('en-US', {
+                year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+
+            card.innerHTML = `
+                <p class="text-slate-800 text-lg mb-4 leading-relaxed">"${entry.message}"</p>
+                <div class="flex justify-between items-center text-sm border-t border-slate-200 pt-3">
+                    <p class="font-bold text-indigo-600">- ${entry.name}</p>
+                    <p class="text-slate-400">${formattedDate}</p>
+                </div>
+            `;
+            return card;
+        }
+
+        /**
+         * Fetches all feedback from the server and displays it on the wall.
+         */
+        async function loadFeedback() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                
+                const feedbackEntries = await response.json();
+                
+                // Clear any existing messages (like loading or error messages)
+                feedbackWall.innerHTML = ''; 
+
+                if (feedbackEntries.length === 0) {
+                    feedbackWall.innerHTML = '<p class="text-center text-slate-500">No feedback yet. Be the first to share!</p>';
+                } else {
+                    // Sort entries by date just in case they aren't already
+                    feedbackEntries.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+                    feedbackEntries.forEach(entry => {
+                        const card = createFeedbackCard(entry);
+                        feedbackWall.appendChild(card);
+                    });
+                }
+
+            } catch (error) {
+                loadingMessage.remove(); // Remove initial loading message
+                feedbackWall.innerHTML = `<p class="text-center text-red-500 p-4 bg-red-100 rounded-lg"><strong>Error:</strong> Could not load feedback. Please ensure the backend server is running.</p>`;
+                console.error('Error loading feedback:', error);
+            }
+        }
+
+        /**
+         * Handles the form submission event.
+         */
+        feedbackForm.addEventListener('submit', async (event) => {
+            event.preventDefault(); // Prevent the browser's default form submission
+            
+            submitButton.disabled = true;
+            formStatus.textContent = 'Submitting...';
+            formStatus.className = 'text-blue-500';
+
+            const formData = new FormData(feedbackForm);
+            const name = formData.get('name');
+            const message = formData.get('message');
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, message })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || 'Server responded with an error.');
+                }
+                
+                formStatus.textContent = 'Feedback posted successfully!';
+                formStatus.className = 'text-green-600';
+
+                feedbackForm.reset();
+                await loadFeedback(); // Refresh the feedback wall to show the new post
+
+            } catch (error) {
+                formStatus.textContent = `Submission failed: ${error.message}`;
+                formStatus.className = 'text-red-600';
+                console.error('Error submitting feedback:', error);
+            } finally {
+                // Re-enable button and clear status message after 3 seconds
+                setTimeout(() => {
+                    formStatus.textContent = '';
+                    submitButton.disabled = false;
+                }, 3000);
+            }
+        });
+
+        // Load the initial feedback when the page is first loaded
+        document.addEventListener('DOMContentLoaded', loadFeedback);
+    </script>
+</body>
+</html>
+
