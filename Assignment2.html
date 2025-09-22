@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Digital Clock</title>
+    
+    <!-- Google Font for the digital clock look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* CSS for styling the clock and page */
+        body {
+            background: #121212; /* Dark background */
+            color: #e0e0e0;
+            font-family: 'Orbitron', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .clock-container {
+            text-align: center;
+            background: linear-gradient(145deg, #1e1e1e, #1a1a1a);
+            padding: 40px 60px;
+            border-radius: 25px;
+            box-shadow: 10px 10px 25px #0a0a0a,
+                        -10px -10px 25px #242424;
+            border: 1px solid #333;
+        }
+
+        #clock {
+            font-size: 5rem; /* Large font size for the time */
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            display: flex;
+            align-items: center;
+            /* Neon glow effect for the text */
+            color: #00f2ea;
+            text-shadow: 0 0 5px #00f2ea, 
+                         0 0 10px #00f2ea, 
+                         0 0 20px #00f2ea, 
+                         0 0 40px #00f2ea;
+        }
+
+        .time-part {
+            position: relative;
+        }
+
+        /* Blinking colon separator */
+        .separator {
+            animation: blink 1s infinite;
+            margin: 0 10px;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+        
+        #ampm {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-left: 20px;
+            padding: 5px 10px;
+            background-color: #00f2ea;
+            color: #121212;
+            border-radius: 8px;
+            align-self: flex-end;
+            margin-bottom: 10px;
+        }
+
+        #date {
+            font-size: 1.25rem;
+            margin-top: 15px;
+            letter-spacing: 0.1em;
+            color: #bbb;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="clock-container">
+        <div id="clock">
+            <div id="hours" class="time-part">00</div>
+            <div class="separator">:</div>
+            <div id="minutes" class="time-part">00</div>
+            <div class="separator">:</div>
+            <div id="seconds" class="time-part">00</div>
+            <div id="ampm">AM</div>
+        </div>
+        <div id="date">Loading...</div>
+    </div>
+
+    <script>
+        // JavaScript to update the clock and date in real-time
+        function updateClock() {
+            const now = new Date();
+
+            // Time Logic
+            let hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+
+            // Convert to 12-hour format
+            hours = hours % 12;
+            hours = hours ? hours : 12; // The hour '0' should be '12'
+
+            // Add leading zeros to single-digit numbers
+            const paddedHours = String(hours).padStart(2, '0');
+            const paddedMinutes = String(minutes).padStart(2, '0');
+            const paddedSeconds = String(seconds).padStart(2, '0');
+
+            // Update the HTML elements
+            document.getElementById('hours').textContent = paddedHours;
+            document.getElementById('minutes').textContent = paddedMinutes;
+            document.getElementById('seconds').textContent = paddedSeconds;
+            document.getElementById('ampm').textContent = ampm;
+
+            // Date Logic
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('en-US', options);
+            document.getElementById('date').textContent = dateString;
+        }
+
+        // Call the function once to display the clock immediately
+        updateClock();
+
+        // Set an interval to update the clock every second (1000 milliseconds)
+        setInterval(updateClock, 1000);
+    </script>
+
+</body>
+</html>
+

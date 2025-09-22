@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Styling Techniques Showcase</title>
+    
+    <!-- External Styling (Modern Approach): Linking to Tailwind CSS -->
+    <!-- This is the most common and powerful way to style modern websites. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Configuration for Tailwind CSS to use the "Inter" font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+
+    <!-- Internal CSS: Styles defined within the HTML document -->
+    <!-- Good for single-page styles or unique styles for a specific page. -->
+    <style>
+        /* This is an internal style rule. */
+        /* It targets any element with the class "internal-style-card" */
+        .internal-style-card {
+            background-color: #f0f9ff; /* A light sky blue background */
+            border: 2px dashed #0ea5e9; /* A dashed sky blue border */
+            padding: 20px;
+            border-radius: 15px; /* Custom rounded corners */
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .internal-style-card h3 {
+            color: #0369a1; /* A darker sky blue for the heading */
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 flex items-center justify-center min-h-screen p-4 sm:p-6 lg:p-8">
+
+    <!-- Main Container: Styled with Tailwind CSS (External) -->
+    <div class="w-full max-w-4xl bg-white rounded-2xl shadow-lg p-8 sm:p-10 lg:p-12 space-y-12">
+
+        <!-- Header Section -->
+        <header class="text-center">
+            <h1 class="text-4xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-sky-500">
+                Web Styling Techniques
+            </h1>
+            <p class="mt-4 text-lg text-slate-600">
+                An example webpage showcasing Inline, Internal, and External CSS.
+            </p>
+        </header>
+
+        <!-- Main content sections -->
+        <main class="space-y-10">
+
+            <!-- 1. Inline CSS Section -->
+            <section class="bg-slate-50 p-6 rounded-lg border border-slate-200">
+                <h2 class="text-2xl font-bold text-indigo-600 mb-4">1. Inline CSS</h2>
+                <p>
+                    This technique applies styles directly to an HTML element using the <code>style</code> attribute. It's useful for very specific, one-off style changes but is generally not recommended for styling an entire site as it can be hard to maintain.
+                </p>
+                <!-- This paragraph uses Inline CSS for its color and font-size. -->
+                <p class="mt-4 p-4 bg-white rounded-md shadow-sm" 
+                   style="color: #8b5cf6; font-size: 18px; border-left: 4px solid #8b5cf6;">
+                    This paragraph is styled with <strong style="font-weight: bold; text-transform: uppercase;">inline CSS</strong>. The text color, font size, and border are set directly in the HTML tag.
+                </p>
+            </section>
+
+            <!-- 2. Internal CSS Section -->
+            <section class="bg-slate-50 p-6 rounded-lg border border-slate-200">
+                <h2 class="text-2xl font-bold text-indigo-600 mb-4">2. Internal CSS</h2>
+                <p>
+                    These styles are defined inside a <code>&lt;style&gt;</code> tag within the <code>&lt;head&gt;</code> section of the HTML file. This method is good for styles that are unique to a single page.
+                </p>
+                <!-- This div is styled using the ".internal-style-card" class defined in the <head> -->
+                <div class="mt-4 internal-style-card">
+                    <h3>Styled by Internal CSS</h3>
+                    <p>This card's background, border, and text styles are defined in the <code>&lt;style&gt;</code> block at the top of this document.</p>
+                </div>
+            </section>
+
+            <!-- 3. External CSS (Tailwind) Section -->
+            <section class="bg-slate-50 p-6 rounded-lg border border-slate-200">
+                <h2 class="text-2xl font-bold text-indigo-600 mb-4">3. External CSS (with Tailwind)</h2>
+                <p>
+                    This is the standard and most scalable method. A separate CSS file (or a library like Tailwind CSS linked via CDN) is used. The entire layout of this page—the centered container, colors, fonts, and spacing—is managed by Tailwind's utility classes.
+                </p>
+                <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
+                    <!-- Example of Tailwind classes for styling -->
+                    <div class="bg-indigo-500 text-white p-4 rounded-lg shadow-md hover:bg-indigo-600 transition-colors cursor-pointer">
+                        <h4 class="font-bold">Utility Classes</h4>
+                        <p class="text-sm">Classes like <code>bg-indigo-500</code> and <code>rounded-lg</code> make styling fast.</p>
+                    </div>
+                    <div class="bg-sky-500 text-white p-4 rounded-lg shadow-md hover:bg-sky-600 transition-colors cursor-pointer">
+                        <h4 class="font-bold">Responsive Design</h4>
+                        <p class="text-sm">Prefixes like <code>sm:</code> and <code>lg:</code> make it easy to adapt for different screen sizes.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+    </div>
+</body>
+</html>
